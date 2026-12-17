@@ -1,0 +1,2 @@
+import { signIn } from "@/auth";
+export default function Login(){return <main className="authpage"><div className="authcard"><a href="/" className="logo">usable<span>.</span></a><h1>Welcome back</h1><p>Sign in to your research workspace.</p><form action={async()=>{"use server";await signIn("github",{redirectTo:"/dashboard"})}}><button className="button full" type="submit">Continue with GitHub</button></form><small>GitHub OAuth credentials are required in your environment.</small></div></main>}

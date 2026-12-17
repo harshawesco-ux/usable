@@ -1,0 +1,105 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model User {
+ id String @id @default(cuid())
+ name String?
+ email String? @unique
+ emailVerified DateTime?
+ image String?
+ accounts Account[]
+ sessions Session[]
+ memberships Membership[]
+}
+model Account {
+ userId String
+ type String
+ provider String
+ providerAccountId String
+ refresh_token String? @db.Text
+ access_token String? @db.Text
+ expires_at Int?
+ token_type String?
+ scope String?
+ id_token String? @db.Text
+ session_state String?
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@id([provider,providerAccountId])
+}
+model Session {
+ sessionToken String @unique
+ userId String
+ expires DateTime
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model VerificationToken {
+ identifier String
+ token String
+ expires DateTime
+ @@id([identifier,token])
+}
+model Organization {
+ id String @id @default(cuid())
+ name String
+ createdAt DateTime @default(now())
+ members Membership[]
+ projects Project[]
+}
+model Membership {
+ userId String
+ organizationId String
+ role Role @default(OWNER)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+ @@id([userId,organizationId])
+}
+enum Role { OWNER ADMIN RESEARCHER VIEWER }
+model Project {
+ id String @id @default(cuid())
+ organizationId String
+ name String
+ description String? @db.VarChar(1000)
+ createdAt DateTime @default(now())
+ organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+ studies Study[]
+ @@index([organizationId])
+}
+model Study {
+ id String @id @default(cuid())
+ projectId String
+ title String
+ status StudyStatus @default(DRAFT)
+ createdAt DateTime @default(now())
+ project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+ tasks StudyTask[]
+ testSessions TestSession[]
+}
+enum StudyStatus { DRAFT PUBLISHED PAUSED ARCHIVED }
+model StudyTask {
+ id String @id @default(cuid())
+ studyId String
+ title String
+ instructions String @db.Text
+ position Int
+ study Study @relation(fields:[studyId],references:[id],onDelete:Cascade)
+ @@unique([studyId,position])
+}
+model TestSession {
+ id String @id @default(cuid())
+ studyId String
+ participantCode String @unique
+ consentedAt DateTime?
+ startedAt DateTime?
+ endedAt DateTime?
+ study Study @relation(fields:[studyId],references:[id],onDelete:Cascade)
+ events InteractionEvent[]
+}
+model InteractionEvent {
+ id String @id @default(cuid())
+ sessionId String
+ kind String
+ timestamp DateTime
+ path String?
+ payload Json?
+ session TestSession @relation(fields:[sessionId],references:[id],onDelete:Cascade)
+ @@index([sessionId,timestamp])
+}
