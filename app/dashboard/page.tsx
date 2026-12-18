@@ -1,8 +1,9 @@
-import { auth,signOut } from "@/auth";
+import { auth,isSignInConfigured,signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import Workspace from "./workspace";
 export default async function Dashboard(){
+ if(!isSignInConfigured())redirect("/login");
  const session=await auth();if(!session?.user?.email)redirect("/login");
  const user=await db.user.findUnique({where:{email:session.user.email},select:{id:true}});if(!user)redirect("/login");
  const organizations=await db.organization.findMany({where:{members:{some:{userId:user.id}}},select:{id:true,name:true},orderBy:{createdAt:"desc"}});
