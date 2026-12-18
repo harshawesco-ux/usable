@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+npm ci --include=dev --no-audit --no-fund
+exec ./node_modules/.bin/prisma generate

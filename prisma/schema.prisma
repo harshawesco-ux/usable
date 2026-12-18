@@ -1,5 +1,10 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
 model User {
  id String @id @default(cuid())
  name String?
@@ -52,7 +57,12 @@ model Membership {
  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
  @@id([userId,organizationId])
 }
-enum Role { OWNER ADMIN RESEARCHER VIEWER }
+enum Role {
+ OWNER
+ ADMIN
+ RESEARCHER
+ VIEWER
+}
 model Project {
  id String @id @default(cuid())
  organizationId String
@@ -73,7 +83,12 @@ model Study {
  tasks StudyTask[]
  testSessions TestSession[]
 }
-enum StudyStatus { DRAFT PUBLISHED PAUSED ARCHIVED }
+enum StudyStatus {
+ DRAFT
+ PUBLISHED
+ PAUSED
+ ARCHIVED
+}
 model StudyTask {
  id String @id @default(cuid())
  studyId String
