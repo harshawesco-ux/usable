@@ -1,8 +1,10 @@
 import { auth,isSignInConfigured,signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Workspace from "./workspace";
 export default async function Dashboard(){
+ await connection();
  if(!isSignInConfigured())redirect("/login");
  const session=await auth();if(!session?.user?.email)redirect("/login");
  const user=await db.user.findUnique({where:{email:session.user.email},select:{id:true}});if(!user)redirect("/login");
