@@ -1,40 +1,30 @@
-# Usable
+# Usable · Wesco-branded foundation
 
-Evidence-led usability testing SaaS. **Sprint 1 development build, not production ready.**
+A Next.js usability research workspace with Supabase email/password auth. **Development build, not production ready.** Figma is for UI preview only; run the app on a Next.js-compatible host for authentication and data.
 
-## Included
-- Responsive designer-focused landing page and research workspace
-- GitHub OAuth login using Auth.js with PostgreSQL sessions
-- Organization creation and membership model
-- Project creation and project listing with server-side tenant membership checks
-- Prisma schema prepared for studies, tasks, participant sessions and events
-- Basic schema tests and CI workflow
+## Setup
+1. Install Node.js 22+ and run `npm install`.
+2. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and **publishable/anon** key. Never use the service-role key in `NEXT_PUBLIC_` variables.
+3. In Supabase, open SQL Editor and run `sql/001_initial.sql` against a new development project.
+4. Enable Supabase Authentication > Providers > Email.
+5. In Supabase Authentication > URL Configuration, add `http://localhost:3000/auth/callback` and your deployed domain's `/auth/callback` as allowed redirect URLs.
+6. Run `npm run dev`; open `http://localhost:3000`.
+7. Run `npm test`, `npm run typecheck`, and `npm run build` before deployment.
 
-## Run locally
-Prerequisites: Node.js 22+, Docker Desktop, GitHub OAuth app credentials.
+## Architecture
+- Supabase Auth: sign-up, email/password sign-in, password reset request, sign-out, session cookies.
+- Supabase Postgres: organizations, memberships, projects with RLS.
+- Next.js: server-side protected dashboard, client-side forms.
+- GitHub OAuth: deliberately deferred; can later be enabled through Supabase Auth.
 
-1. `npm install` (creates `package-lock.json`; commit it before enabling CI)
-2. `cp .env.example .env`
-3. Set `AUTH_SECRET` to a cryptographically random value; set `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` from a GitHub OAuth app. Local callback URL: `http://localhost:3000/api/auth/callback/github`.
-4. `docker compose up -d db`
-5. `npx prisma migrate dev --name init`
-6. `npm run dev` and open http://localhost:3000
-7. Run `npm test` and `npm run typecheck`.
+## Branding
+Uses official Wesco Green (#00AA13), Charcoal Black (#1D252D), White (#FFFFFF), Steel Grey (#B7C9D3), and Granite Grey (#4F758B). The landing page references an official Wesco-hosted logo illustration. For offline or production use, replace the remote image with an approved logo asset supplied by Wesco brand marketing. Do not redraw, recolor, or modify the logo. Wesco guidelines note U.S./Canada usage scope; confirm the approved regional variant for other markets.
+Source: https://www.wesco.com/us/en/our-company/news-and-insights/our-brand.html
 
-## API
-- `GET /api/organizations`: list only signed-in user's organizations.
-- `POST /api/organizations`: `{ "name": "Acme Research" }`.
-- `GET /api/projects`: list projects for signed-in user's organizations.
-- `POST /api/projects`: `{ "organizationId": "...", "name": "Checkout usability", "description": "..." }`; viewer role is forbidden.
-
-## Production gates (not yet satisfied)
-- Complete automated integration, E2E, accessibility, security and tenant-isolation tests; rate limiting and abuse protection
-- Implement study builder, task execution, consent flows, SDK ingestion, PII masking and deletion/retention policies
-- Add authorization for all future endpoints and protect against IDOR; consider dedicated organization role management
-- Monitoring, audit trail, backups, incident response, migrations, staging and production environment separation
-- Payment integration, legal/privacy review, data-processing agreements, recording jurisdiction requirements
-- Pin dependencies and generate lockfile; run `npm ci`, build and deploy checks in a connected environment
-
-## Repository
-Target: https://github.com/harshawesco-ux/usable.git
-No remote push has been performed. Extract into the empty repository, then install dependencies and commit generated lockfile.
+## Known limitations / production gates
+- Full Next.js runtime not validated here; dependencies could not be installed in the isolated build environment.
+- Password reset email request exists, but the post-redirect password update screen must be implemented before release.
+- Organization creation and project listing are implemented; studies, SDK, session capture and analytics remain future work.
+- RLS policies are initial protections, not a completed security audit. Add tenant isolation integration tests, rate limiting, audit logging, backup/recovery, data retention and privacy review.
+- Do not point Figma Make's preview at privileged database credentials or assume its runtime can execute Next.js server components.
+- Never commit `.env.local`; use hosting provider secret configuration for deployment.
