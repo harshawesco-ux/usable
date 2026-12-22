@@ -1,0 +1,2 @@
+import { HomePage } from '@/features/projects';
+export default function Page() { return <HomePage />; }
