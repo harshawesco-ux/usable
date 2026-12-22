@@ -6,12 +6,12 @@ import { Shell } from './shell';
 import { ToastProvider } from './toast';
 
 /** Order matters: toasts and dialogs are available to the store and to every screen. The Suspense boundary is required by useSearchParams. */
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, apiBaseUrl }: { children: ReactNode; apiBaseUrl: string }) {
   return (
     <ToastProvider>
-      <StoreProvider>
+      <StoreProvider apiBaseUrl={apiBaseUrl}>
         <DialogProvider>
-          <Suspense fallback={null}><Shell>{children}</Shell></Suspense>
+          <Suspense fallback={null}><Shell payloadEnabled={apiBaseUrl === '/api/usable'}>{children}</Shell></Suspense>
         </DialogProvider>
       </StoreProvider>
     </ToastProvider>

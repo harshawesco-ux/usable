@@ -32,6 +32,16 @@ const snap = defaultSnapshot();
     const s = await createHttpRepository({ baseUrl: 'https://api.test' }).load();
     assert.ok(s.sessions.length > 0 && Array.isArray(s.team) && s.aiPrices.in === 2.5 && typeof s.dismissed === 'object');
   });
+  await test('Payload mode keeps an empty workspace empty and prompts for staff sign-in', async () => {
+    const json = Object.fromEntries(['projects', 'studies', 'sessions', 'findings', 'observations', 'insights', 'participants', 'interviews', 'team', 'cohorts'].map((key) => [key, []]));
+    const repo = createHttpRepository({ baseUrl: '/api/usable', useDemoSessions: false });
+    mockFetch(() => ({ json }));
+    assert.deepEqual((await repo.load()).sessions, []);
+    mockFetch(() => ({ json: { projects: [] } }));
+    await assert.rejects(() => repo.load(), /incomplete workspace/);
+    mockFetch(() => ({ status: 401 }));
+    await assert.rejects(() => repo.load(), /Sign in to Payload/);
+  });
   await test('HTTP load repairs old/partial studies and findings', async () => {
     mockFetch(() => ({ json: { projects: [], studies: [{ id: 's1', projectId: 'p1', name: 'S', environment: 'Live web application', tasks: null }], findings: [{ id: 'f1', projectId: 'p1', title: 'T', severity: 'Low', status: 'In progress', impact: 1, frequency: 1, confidence: 1 }] } }));
     const s = await createHttpRepository({ baseUrl: 'https://api.test' }).load();

@@ -12,9 +12,9 @@ interface StoreValue {
 }
 const Ctx = createContext<StoreValue | null>(null);
 
-export function StoreProvider({ children, repository }: { children: ReactNode; repository?: Repository }) {
+export function StoreProvider({ children, repository, apiBaseUrl }: { children: ReactNode; repository?: Repository; apiBaseUrl?: string }) {
   const repo = useRef<Repository | null>(null);
-  if (!repo.current) repo.current = repository || createRepository();
+  if (!repo.current) repo.current = repository || createRepository(apiBaseUrl);
   const [data, setData] = useState<Snapshot | null>(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);

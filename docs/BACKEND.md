@@ -1,12 +1,12 @@
 # Connecting a backend (Payload CMS or any API)
 
-Usable talks to storage through **one seam**: the `Repository` interface in `src/lib/repository/types.ts`. Today it runs on built-in demo data saved in the browser. Setting one environment variable switches it to your backend; no screen changes.
+Usable uses the `Repository` interface in `src/lib/repository/types.ts`. A configured Payload instance uses PostgreSQL. Without a backend, the demo still saves changes in the current browser. Use the following variable only to override Payload with another API:
 
 ```
 NEXT_PUBLIC_API_BASE_URL=https://your-backend.example.com/api/usable
 ```
 
-Leave it empty to run on demo data. The value is read at build time (Next inlines `NEXT_PUBLIC_*`), so rebuild or restart `next dev` after changing it.
+The URL override is read at build time. Rebuild or restart `next dev` after changing it.
 
 ## What the app calls (the contract)
 
@@ -25,19 +25,16 @@ The `Snapshot` is exactly the types in `src/lib/types.ts`:
 `{ projects, studies, sessions, findings, observations, insights, participants, interviews, team, cohorts, dismissed, aiPrices }`.
 **`sessions` are read-only evidence** (recorded or synthetic); the app never writes them.
 
-Failed saves show a toast ("Could not save your change…"); the screen keeps the edit so nothing is lost silently. There is **no sign-in**: add auth in your API (cookie session is supported) before using real data.
+Failed saves show a toast and the edit remains visible in memory. The built-in Payload API requires a staff session. For an external API, enforce authentication and permissions on that server before using real data.
 
-## Option A: Payload CMS (recommended for Figma Make prototypes)
+## Option A: Built-in Payload CMS
 
-Payload turns your collections into an admin UI and an API. In a Figma Make project you can ask it to "Configure Payload"; the files in `db/payload/` are ready-made collections that match the app's types, so you can paste or import them instead of describing the model again.
+1. Configure `DATABASE_URI` and a `PAYLOAD_SECRET` of at least 32 characters in the server environment. Use a PostgreSQL connection that permits creating and migrating the dedicated `usable_payload` schema. Never put either value in a `NEXT_PUBLIC_` variable.
+2. Make preview startup runs `npm run payload -- migrate` when both variables are available. On another host, run that command before starting the app. Schema push is disabled. If your host needs an explicit canonical origin, set `PAYLOAD_PUBLIC_URL` to its HTTPS origin.
+3. Open `/admin` on the same origin. Create the first staff administrator on a private instance before exposing it to others. Then return to `/` in the same browser. The built-in workspace uses the Payload session and `/api/usable` automatically.
+4. Create projects in Usable or manage records in Payload. The initial database is empty. Existing demo edits remain in the originating browser; they are not imported automatically.
 
-1. Add Payload to the project (Payload 3 runs inside Next.js): follow Payload's "Add to an existing Next.js app" guide. Use its Postgres or SQLite adapter.
-2. Copy `db/payload/collections.ts` next to your `payload.config.ts` and add `...usableCollections` to `collections` and `Settings` to `globals` (see `db/payload/payload.config.example.ts`).
-3. Payload's REST API is `/api/<slug>`, not the contract above. Add the thin adapter in `db/payload/usable-api.ts` as a route (`app/api/usable/v1/[...path]/route.ts`) that maps the contract onto Payload's Local API. It is ~80 lines and is the only place that knows about Payload.
-4. Set `NEXT_PUBLIC_API_BASE_URL=/api/usable` (same origin, so no CORS) and restart.
-5. Import your real research data through Payload's admin UI or its seed scripts. Real data in prototypes is the main benefit: replace the demo rows with an export from your data team.
-
-Notes: the Payload collection **ids** are the app's string ids (`id` text field, not auto-increment), so links and references (`studyId`, `observationIds`) keep working. Sessions belong to Payload too (`sessions` collection) but are loaded read-only.
+All CMS accounts are trusted staff for this shared workspace; there is no public sign-up or project-level access separation. App string IDs are retained, and the workspace API reads but does not write recorded sessions.
 
 ## Option B: any other backend
 

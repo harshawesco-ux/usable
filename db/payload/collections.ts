@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, GlobalConfig } from 'payload';
+import type { Access, CollectionConfig, Field, GlobalConfig } from 'payload';
 
 /**
  * Payload collections that mirror src/lib/types.ts one-to-one, so the app's records go in and out unchanged.
@@ -7,7 +7,7 @@ import type { CollectionConfig, Field, GlobalConfig } from 'payload';
  *  - Nested structures (rounds, tasks, guide, history…) are JSON fields: the app reads and writes them whole.
  * Access is "signed-in users only" by default. Log in once at /admin; the app then works with your session cookie.
  */
-const signedIn = ({ req }: { req: { user?: unknown } }) => Boolean(req.user);
+const signedIn: Access = ({ req }) => req.user?.collection === 'users';
 const access = { read: signedIn, create: signedIn, update: signedIn, delete: signedIn };
 
 const id: Field = { name: 'id', type: 'text', required: true, unique: true, index: true };

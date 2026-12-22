@@ -45,8 +45,8 @@ function SideLink({ href, active, label, count, no }: { href: string; active: bo
     </Link>
   );
 }
-const Foot = ({ onReset }: { onReset?: () => void }) => (
-  <p className="aside-note">● Static prototype<br />No login or backend{onReset ? <><br /><a href="/" onClick={(e) => { e.preventDefault(); if (window.confirm('Reset all demo changes?')) onReset(); }} style={{ color: '#007d13' }}>Reset demo data</a></> : null}</p>
+const Foot = ({ onReset, payloadEnabled }: { onReset?: () => void; payloadEnabled: boolean }) => (
+  <p className="aside-note">{payloadEnabled ? <a href="/admin">Manage data in Payload</a> : onReset ? <>● Browser demo<br />Changes stay in this browser<br /><a href="/" onClick={(e) => { e.preventDefault(); if (window.confirm('Reset all demo changes?')) onReset(); }} style={{ color: '#007d13' }}>Reset demo data</a></> : 'Connected workspace'}</p>
 );
 const Brand = () => (
   <>
@@ -55,11 +55,11 @@ const Brand = () => (
   </>
 );
 
-function Sidebar({ m }: { m: Model }) {
+function Sidebar({ m, payloadEnabled }: { m: Model; payloadEnabled: boolean }) {
   const { reset, kind } = useStore();
   const r = useRoute();
   const actions = useActions();
-  const foot = <Foot onReset={kind === 'local' ? reset : undefined} />;
+  const foot = <Foot onReset={kind === 'local' ? reset : undefined} payloadEnabled={payloadEnabled} />;
   const { project: p, study: st, ph, ctx, parts } = r;
   if (!p) return <><Brand /><nav aria-label="Primary"><Link className="active" href="/" aria-current="page"><span>Projects</span></Link></nav>{foot}</>;
   if (st) {
@@ -106,8 +106,8 @@ function Sidebar({ m }: { m: Model }) {
   );
 }
 
-export function Shell({ children }: { children: ReactNode }) {
-  const { ready, error } = useStore();
+export function Shell({ children, payloadEnabled = false }: { children: ReactNode; payloadEnabled?: boolean }) {
+  const { ready, error, kind } = useStore();
   const m = useModel();
   const r = useRoute();
   const crumbs = m ? crumbsFor(m, r.parts, r.ph) : [['Projects'] as Crumb];
@@ -115,16 +115,16 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { document.title = 'Usable | ' + last; }, [last]);
   return (
     <div className="app">
-      <aside id="side">{m ? <Sidebar m={m} /> : <Brand />}</aside>
+      <aside id="side">{m ? <Sidebar m={m} payloadEnabled={payloadEnabled} /> : <Brand />}</aside>
       <main>
         <header>
           <div className="crumbs" id="crumbs" role="navigation" aria-label="Breadcrumb">
             {crumbs.map((c, i) => <span key={i}>{i ? <span className="sep"> / </span> : null}{c[1] ? <Link href={c[1]}>{c[0]}</Link> : <span aria-current="page">{c[0]}</span>}</span>)}
           </div>
-          <span className="pill">DEMO · SYNTHETIC EVIDENCE</span>
+          <span className="pill">{payloadEnabled ? 'PAYLOAD WORKSPACE' : kind === 'local' ? 'DEMO · SYNTHETIC EVIDENCE' : 'CONNECTED WORKSPACE'}</span>
         </header>
         <section id="view" aria-live="polite">
-          {ready ? children : error ? <div className="page"><div className="notice warning"><b>Could not load your workspace.</b> {error}</div></div> : <div className="page"><p className="muted">Loading…</p></div>}
+          {ready ? children : error ? <div className="page"><div className="notice warning"><b>Could not load your workspace.</b> {error}</div>{payloadEnabled && <a className="btn" href="/admin">Open Payload admin</a>}</div> : <div className="page"><p className="muted">Loading…</p></div>}
         </section>
       </main>
     </div>
