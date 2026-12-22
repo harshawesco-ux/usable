@@ -7,6 +7,7 @@ import { useRoute } from '@/lib/useRoute';
 import { useActions } from './actions';
 import { NotFound, useM } from './common';
 import { SPage } from './frame';
+import { IntegrationPanel } from './integration';
 
 /* ---------------------------------------------------------------- study overview */
 export function StudyOverview() {
@@ -75,7 +76,8 @@ export function PlanPage() {
             {st.environment === 'Figma prototype' ? <Notice warn>Figma prototypes cannot run the application SDK. Interaction capture for prototypes needs a separate mechanism, shown here as simulated data only.</Notice> : null}
           </> : null}
           <div className="actions"><button className="primary" type="submit">Save and continue →</button></div>
-        </form></>
+        </form>
+        {!iv && st.environment === 'Live web application' ? <IntegrationPanel study={st} /> : null}</>
     );
   } else if (step === 1 && iv) {
     body = (

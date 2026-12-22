@@ -34,3 +34,9 @@ create index if not exists sessions_study_idx on sessions(study_id);
 -- Single-row settings
 create table if not exists settings (id int primary key default 1 check (id = 1), dismissed jsonb not null default '{}', ai_prices jsonb not null default '{"in":2.5,"out":10}');
 insert into settings (id) values (1) on conflict do nothing;
+
+-- Raw event batches from the website snippet (public/usable.js). One row per POST /v1/events.
+create table if not exists events (
+  id bigserial primary key, received_at timestamptz not null default now(),
+  project_key text not null, study_id text, session_id text, vw int, vh int, origin text, batch jsonb not null);
+create index if not exists events_project_idx on events(project_key, received_at desc);
