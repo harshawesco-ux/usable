@@ -40,6 +40,14 @@ All CMS accounts are trusted staff for this shared workspace; there is no public
 
 Implement the four calls above in any stack (Express, FastAPI, .NET, Supabase edge function…). `db/schema.sql` gives a PostgreSQL schema that mirrors the types (one table per collection; nested data stays JSONB). If your API cannot match the paths, copy `src/lib/repository/http.ts`, change the URLs, and register it in `src/lib/repository/index.ts`; the interface is only `load()` and `apply(changes, snapshot)`.
 
+## Supabase server verification
+
+`GET /api/supabase/me` accepts a Supabase Auth user access token in `Authorization: Bearer <access_token>` and returns `{ "id": "<user-id>" }` after verification. It checks the configured project issuer and the `authenticated` audience. A publishable key or secret key is not a user token. Responses are not cached.
+
+Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_JWKS_URL` in the Next.js server environment; `.env.example` lists the expected format. Keep `SUPABASE_SECRET_KEY` in Make’s environment settings or your host’s secret store, never in Git or a `NEXT_PUBLIC_` variable. This route does not use the elevated Supabase client. The SDK also provides a caller-scoped Supabase client for future server routes that need row-level security.
+
+This endpoint does not change Payload Admin login, grant access to Payload records, deploy the existing Supabase Edge Function, or switch workspace storage.
+
 ## What is not included
 - Authentication, roles and per-project permissions.
 - Real-time sync between two people editing at once (last save wins).
