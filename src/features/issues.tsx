@@ -222,11 +222,11 @@ function ResolutionTab({ f }: { f: Finding }) {
 }
 
 export function IssuePage() {
-  const m = useM(), a = useActions(), { project: p, study: st, ph, q, params, router } = useRoute();
+  const m = useM(), a = useActions(), { project: p, study: st, ph, q, params, replace } = useRoute();
   const f = m.findingById(params.issueId);
   const bad = !p || !f || f.projectId !== p.id || (!!st && f.studyId !== st.id);
   // A project-level link to an issue that belongs to a study moves into that study, so the sidebar and breadcrumbs match.
-  useEffect(() => { if (!bad && !st && f!.studyId) router.replace(ph(p!.id, 'issues/' + f!.id, q.tab ? { tab: q.tab } : {})); }, [bad, st, f, p, ph, q.tab, router]);
+  useEffect(() => { if (!bad && !st && f!.studyId) replace(ph(p!.id, 'issues/' + f!.id, q.tab ? { tab: q.tab } : {})); }, [bad, st, f, p, ph, q.tab, replace]);
   if (bad) return <NotFound text="Issue not found in this project" href={p ? ph(p.id, 'issues', st ? { study: st.id } : {}) : '/'} label="Back to issues" />;
   const ff = f as Finding, pp = p!, o = m.ownerName(ff);
   const tab = ['evidence', 'assign', 'resolution'].includes(q.tab) ? q.tab : 'evidence';

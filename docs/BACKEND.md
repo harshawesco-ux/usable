@@ -15,7 +15,7 @@ All requests send cookies (`credentials: 'include'`) and JSON. Your API must all
 | Call | When | Body / response |
 |---|---|---|
 | `GET {base}/v1/workspace` | once at start-up | returns the whole `Snapshot` (below) |
-| `PUT {base}/v1/{collection}/{id}` | after any create or edit | the entity as JSON (upsert by `id`) |
+| `PUT {base}/v1/{collection}/{id}` | after any create or edit | the whole entity as JSON (upsert by `id`). **A save replaces the record: a field that is missing means it was cleared.** |
 | `DELETE {base}/v1/{collection}/{id}` | after a delete | no body |
 | `PUT {base}/v1/settings` | dismissed patterns, AI prices | `{ "dismissed": {…}, "aiPrices": { "in": 2.5, "out": 10 } }` |
 

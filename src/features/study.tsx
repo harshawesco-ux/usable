@@ -7,7 +7,7 @@ import { useRoute } from '@/lib/useRoute';
 import { useActions } from './actions';
 import { NotFound, useM } from './common';
 import { SPage } from './frame';
-import { IntegrationPanel } from './integration';
+import { ScriptStatusLine } from './install';
 
 /* ---------------------------------------------------------------- study overview */
 export function StudyOverview() {
@@ -71,13 +71,13 @@ export function PlanPage() {
           {!iv ? <>
             <SelectField label="Testing environment" name="environment" options={[['Live web application', 'Live web application'], ['Figma prototype', 'Figma prototype']]} defaultValue={st.environment} />
             <Field label="Application or prototype URL" name="target" type="url" defaultValue={st.target} />
+            {st.environment === 'Live web application' && st.target ? <ScriptStatusLine project={p} url={st.target} /> : null}
             <Field textarea label="AI features under test (optional)" name="aiFeatures" placeholder="Name | Page | Type, one per line" maxLength={600} defaultValue={aiFeaturesText(st)} />
             <p className="muted" style={{ marginTop: -8, fontSize: 12 }}>Example: AI draft assistant | Proposal builder | Generated content. Declared features appear in AI observability once sessions capture their interactions.</p>
             {st.environment === 'Figma prototype' ? <Notice warn>Figma prototypes cannot run the application SDK. Interaction capture for prototypes needs a separate mechanism, shown here as simulated data only.</Notice> : null}
           </> : null}
           <div className="actions"><button className="primary" type="submit">Save and continue →</button></div>
-        </form>
-        {!iv && st.environment === 'Live web application' ? <IntegrationPanel study={st} /> : null}</>
+        </form></>
     );
   } else if (step === 1 && iv) {
     body = (

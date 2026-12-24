@@ -1,11 +1,18 @@
 'use client';
-import NextLink from 'next/link';
-import type { ComponentProps } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent } from 'react';
+import { navigate } from '@/lib/navigate';
 
 /**
- * Every in-app link goes through this wrapper. Prefetching is off on purpose: all data lives on the client, the server only
- * returns a thin shell, and a prefetch that gets aborted can leave a later click waiting. Clicks fetch exactly what they need.
+ * Every in-app link goes through here. A plain click is handled in the browser (no server round trip, no page compile);
+ * ctrl/cmd-click, middle-click, "open in new tab" and external addresses keep their normal browser behaviour.
  */
-export default function Link(props: ComponentProps<typeof NextLink>) {
-  return <NextLink prefetch={false} {...props} />;
+export default function Link({ href, onClick, target, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  const handle = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (onClick) onClick(e);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (target && target !== '_self')) return;
+    if (!href.startsWith('/') || href.startsWith('//')) return;
+    e.preventDefault();
+    navigate(href);
+  };
+  return <a href={href} target={target} onClick={handle} {...rest} />;
 }

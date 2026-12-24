@@ -9,7 +9,8 @@ import { CAUSES, ROLES, TAGS, elapsed, hasTele, hist, parseAiFeatures, parseGuid
 import { rm, up, type Change } from '@/lib/repository';
 import { useModel, useStore } from '@/lib/store';
 import { useRoute } from '@/lib/useRoute';
-import type { Cause, Cohort, CohortFilters, Finding, Insight, Interview, Observation, Participant, Project, Role, Study, Task } from '@/lib/types';
+import { MAX_CHECKS } from '@/lib/install';
+import type { Cause, Cohort, CohortFilters, Finding, InstallCheck, Insight, Interview, Observation, Participant, Project, Role, Study, Task } from '@/lib/types';
 
 const v = (fd: FormData, k: string) => String(fd.get(k) == null ? '' : fd.get(k)).trim();
 
@@ -312,12 +313,16 @@ export function useActions() {
     },
   });
   const deleteCohort = (id: string) => { if (window.confirm('Delete this cohort?')) { data.cohorts = data.cohorts.filter((c) => c.id !== id); save(rm('cohorts', id)); } };
+  /* ---- install script ---- */
+  const saveScriptUrl = (p: Project, url: string) => { p.scriptUrl = url; save(up('projects', p)); }; // '' (not undefined) so a backend that ignores missing fields still clears it
+  const recordInstallCheck = (p: Project, c: InstallCheck) => { p.checks = [c, ...(p.checks || [])].slice(0, MAX_CHECKS); save(up('projects', p)); };
+  const clearInstallChecks = (p: Project) => { p.checks = []; save(up('projects', p)); };
   const savePrices = (pin: unknown, pout: unknown) => { data.aiPrices = { in: clamp(pin, 0, 1000, 2.5), out: clamp(pout, 0, 1000, 10) }; save(settings()); };
 
   return {
     copyText, download, newProject, newStudy, savePlanSetup, saveGuide, saveMessages, taskDialog, removeTask, roundDialog, issueDialog, acceptPattern, setDismissed, assign, recordFix, wontFix, verify, reopen, deleteIssue, copyTicket, downloadTicket,
     obsDialog, deleteObs, issueFromObs, insightDialog, deleteInsight, issueFromInsight, participantDialog, deleteParticipant, interviewDialog, ivStart, ivPause, ivEnd, ivReopen, ivConsent, ivAsked, ivSummary, ivNote,
-    memberDialog, deleteMember, cohortDialog, deleteCohort, savePrices, currentPath: pathname, params,
+    memberDialog, deleteMember, cohortDialog, deleteCohort, savePrices, saveScriptUrl, recordInstallCheck, clearInstallChecks, currentPath: pathname, params,
   };
 }
 export type Actions = ReturnType<typeof useActions>;

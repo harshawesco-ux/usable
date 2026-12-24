@@ -18,7 +18,7 @@ const json = (name: string): Field => ({ name, type: 'json' });
 const bool = (name: string): Field => ({ name, type: 'checkbox', defaultValue: false });
 const pick = (name: string, options: string[], required = true): Field => ({ name, type: 'select', required, options });
 
-export const Projects: CollectionConfig = { slug: 'projects', admin: { useAsTitle: 'name' }, access, fields: [id, t('name', { required: true }), area('description')] };
+export const Projects: CollectionConfig = { slug: 'projects', admin: { useAsTitle: 'name' }, access, fields: [id, t('name', { required: true }), area('description'), t('scriptUrl'), json('checks')] };
 export const Team: CollectionConfig = { slug: 'team', admin: { useAsTitle: 'name' }, access, fields: [id, t('name', { required: true }), pick('role', ['Designer', 'Developer'])] };
 export const Studies: CollectionConfig = {
   slug: 'studies', admin: { useAsTitle: 'name' }, access,

@@ -10,7 +10,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:repository": "tsx tests/repository.test.ts",
-    "test:snippet": "node tests/snippet.test.cjs",
+    "test:install": "tsx tests/install.test.ts",
     "payload": "PAYLOAD_CONFIG_PATH=src/payload.config.ts payload"
   },
   "dependencies": {

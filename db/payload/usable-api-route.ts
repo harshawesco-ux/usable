@@ -51,7 +51,12 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
   if (!collection || !rawId || !(WRITABLE as readonly string[]).includes(collection)) return fail(400, 'Unknown or read-only collection');
   const id = decodeURIComponent(rawId);
   const found = await payload.find({ collection: collection as never, where: { id: { equals: id } }, limit: 1, depth: 0, user, overrideAccess: false });
-  const data = { ...body, id } as never;
+  // A save from the app replaces the whole record. Payload's update only touches the fields it is given, so fields the app left out
+  // (cleared optional values) are set to null explicitly, otherwise the old value would come back on the next load.
+  const def = usableCollections.find((c) => c.slug === collection);
+  const merged: Record<string, unknown> = { ...body, id };
+  for (const f of (def ? def.fields : []) as { name?: string }[]) if (f.name && f.name !== 'id' && !SYSTEM_FIELDS.includes(f.name) && !(f.name in merged)) merged[f.name] = null; // Payload adds createdAt/updatedAt to the config at start-up
+  const data = merged as never;
   if (found.docs.length) await payload.update({ collection: collection as never, id: (found.docs[0] as { id: string }).id, data, user, overrideAccess: false });
   else await payload.create({ collection: collection as never, data, user, overrideAccess: false });
   return NextResponse.json({ ok: true });

@@ -1,6 +1,7 @@
 -- PostgreSQL schema mirroring src/lib/types.ts. Ids are text so the app's own ids keep working.
 -- Nested structures (rounds, tasks, guide, history, filters…) stay JSONB: the app reads and writes them whole.
-create table if not exists projects      (id text primary key, name text not null, description text not null default '');
+create table if not exists projects      (id text primary key, name text not null, description text not null default '', script_url text, checks jsonb not null default '[]');
+-- For a database created before the install script existed:  alter table projects add column if not exists script_url text;  alter table projects add column if not exists checks jsonb not null default '[]';
 create table if not exists team          (id text primary key, name text not null, role text not null check (role in ('Designer','Developer')));
 create table if not exists studies (
   id text primary key, project_id text not null references projects(id) on delete cascade,
@@ -34,9 +35,3 @@ create index if not exists sessions_study_idx on sessions(study_id);
 -- Single-row settings
 create table if not exists settings (id int primary key default 1 check (id = 1), dismissed jsonb not null default '{}', ai_prices jsonb not null default '{"in":2.5,"out":10}');
 insert into settings (id) values (1) on conflict do nothing;
-
--- Raw event batches from the website snippet (public/usable.js). One row per POST /v1/events.
-create table if not exists events (
-  id bigserial primary key, received_at timestamptz not null default now(),
-  project_key text not null, study_id text, session_id text, vw int, vh int, origin text, batch jsonb not null);
-create index if not exists events_project_idx on events(project_key, received_at desc);

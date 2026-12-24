@@ -1,6 +1,7 @@
 'use client';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
+import { navigate } from './navigate';
 import { makePh, qs, type Q } from './route';
 import { useModel } from './store';
 
@@ -8,7 +9,6 @@ import { useModel } from './store';
 export function useRoute() {
   const search = useSearchParams();
   const pathname = usePathname() || '/';
-  const router = useRouter();
   const m = useModel();
   // Ids come from the URL path (/p/:project/s/:study/:tab/:sub/:sub2) so this also works inside layouts.
   const parts = pathname.split('/').filter(Boolean);
@@ -26,11 +26,12 @@ export function useRoute() {
   /** A study only counts when it belongs to the project in the address (otherwise the pages show "not found"). */
   const study = found && found.projectId === pid ? found : null;
   const ph = useMemo(() => makePh(m, params.studyId || null), [m, params.studyId]);
-  const setQ = useCallback((patch: Q) => { const next: Q = { ...q, ...patch }; router.push(pathname + qs(next)); }, [q, pathname, router]);
-  const go = useCallback((href: string) => router.push(href), [router]);
+  const setQ = useCallback((patch: Q) => { const next: Q = { ...q, ...patch }; navigate(pathname + qs(next)); }, [q, pathname]);
+  const go = useCallback((href: string) => navigate(href), []);
+  const replace = useCallback((href: string) => navigate(href, { replace: true }), []);
   const round = q.round || 'latest';
   /** Scope for selectors: a study from the URL path, or a ?study= filter on project-level pages. */
   const ctx = { study: study ? study.id : q.study, round };
-  return { pid, project, study, q, round, ph, setQ, go, params, pathname, router, ctx, parts, tab, sub, sub2, inStudy };
+  return { pid, project, study, q, round, ph, setQ, go, params, pathname, replace, ctx, parts, tab, sub, sub2, inStudy };
 }
 export type RouteInfo = ReturnType<typeof useRoute>;

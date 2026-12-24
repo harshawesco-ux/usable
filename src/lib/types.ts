@@ -6,7 +6,10 @@ export type IssueState = 'open' | 'assigned' | 'fixed' | 'verified' | 'wontfix';
 export type Cause = '' | 'design' | 'defect' | 'content' | 'unclear';
 export type Role = 'Designer' | 'Developer';
 
-export interface Project { id: string; name: string; description: string }
+/** One run of the install check: did the Usable script answer from this site? */
+export interface InstallCheck { id: string; at: string; url: string; origin: string; status: 'installed' | 'wrong-project' | 'not-detected' | 'popup-blocked' | 'cancelled'; version?: string; foundProject?: string }
+/** `scriptUrl` overrides where usable.js is served from (empty = this app). `checks` is the last few install checks. */
+export interface Project { id: string; name: string; description: string; scriptUrl?: string; checks?: InstallCheck[] }
 export interface Round { id: string; name: string; build: string }
 export interface Task { id: string; title: string; scenario: string; success: string; minutes: number }
 export interface GuideQuestion { id: string; text: string }

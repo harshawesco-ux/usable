@@ -67,10 +67,17 @@ export const workspaceEndpoints: Endpoint[] = [
     handler: async (req) => {
       const options = access(req);
       const { collection, id } = recordPath(req);
-      const data = { ...await body(req), id };
+      const data: Record<string, unknown> = { ...await body(req), id };
       const existing = await req.payload.findByID({ ...options, collection, id, depth: 0, disableErrors: true });
-      if (existing) await req.payload.update({ ...options, collection, id, data: data as never });
-      else await req.payload.create({ ...options, collection, data: data as never });
+      if (existing) {
+        // PUT replaces the record; Payload updates only the fields it receives.
+        const fields = usableCollections.find(({ slug }) => slug === collection)?.fields ?? [];
+        for (const field of fields) {
+          if (!('name' in field) || ['id', 'createdAt', 'updatedAt'].includes(field.name)) continue;
+          if (!Object.hasOwn(data, field.name)) data[field.name] = null;
+        }
+        await req.payload.update({ ...options, collection, id, data: data as never });
+      } else await req.payload.create({ ...options, collection, data: data as never });
       return json({ ok: true });
     },
   },

@@ -249,3 +249,9 @@ html,body{margin:0;padding:0}
 
 /* Header actions stay on the right even when a long title makes them wrap to their own line. */
 .head>.agroup.page{margin-left:auto}
+
+/* ===== install script ===== */
+pre.code.snippet{white-space:pre-wrap;word-break:break-all;margin:10px 0}
+.scriptline .chip{margin-right:4px}
+.causes{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+code{overflow-wrap:anywhere}

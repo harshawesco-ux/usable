@@ -26,6 +26,9 @@ Pick one:
 Either way you must sign in at the Payload admin (`/admin`) in the same browser once: the app has no sign-in of its own and the adapter only answers signed-in Payload users.
 
 ## Things that can differ in Figma
-- The preview may serve the app from a sub-path or a different origin. Links are root-relative (`/p/...`). If your preview uses a sub-path, set `basePath` in `next.config.mjs`.
+- **Navigation is handled in the browser.** The whole app is served by one Next.js route and switches screens client-side, so moving between pages never waits on the server or on a per-page compile. In dev mode a first visit to a page used to take 2.5–5 seconds; it now takes about 0.2–0.3 seconds. The first load in dev mode still takes about 30 seconds because Next compiles the app once.
+- **The app must be served from the root of its address** (for example `https://preview.example.com/`). Links, fonts, the logo and `usable.js` use root-relative paths, so hosting under a sub-path such as `/usable/` is not supported in this version.
 - Fonts and the Wesco logo are bundled in `public/` and need no network access.
 - Data saved in the browser (demo mode) is per browser and per preview address.
+
+- **Install script:** `public/usable.js` is served from the app's own address. If the Figma preview address is temporary, set your permanent address under *Script address* before installing the snippet on a real site. The install check opens a pop-up, which some preview frames block: open Usable in its own tab to run it.

@@ -36,7 +36,7 @@ export function makePh(m: Model | null, currentStudy: string | null) {
     }
     if (!sid && currentStudy && STUDY_ONLY.has(head)) sid = currentStudy;
     const base = '/p/' + pid;
-    if (head === 'reports' || head === 'team') { if (sid && head === 'reports') q.study = sid; return base + '/' + head + qs(q); }
+    if (head === 'reports' || head === 'team' || head === 'install') { if (sid && head === 'reports') q.study = sid; return base + '/' + head + qs(q); }
     if (!head) return (sid ? base + '/s/' + sid : base) + qs(q);
     if (!sid) {
       if (head === 'issues' || head === 'insights') return base + '/' + head + (rest.length ? '/' + rest.join('/') : '') + qs(q);

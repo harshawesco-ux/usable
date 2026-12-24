@@ -22,7 +22,7 @@ function crumbsFor(m: Model, parts: string[], ph: (pid: string, tab: string, q?:
     const tab = parts[2];
     if (!tab) return [home, [p.name]];
     if (tab === 'issues' && parts[3]) { const f = m.findingById(parts[3]), st = f && m.studyById(f.studyId); return [home, pc, ...(st ? [[st.name, ph(p.id, '', { study: st.id })] as Crumb] : []), ['Issues', ph(p.id, 'issues', st ? { study: st.id } : {})], [f ? trunc(f.title) : 'Issue']]; }
-    return [home, pc, [({ issues: 'Issues', insights: 'Insights', reports: 'Reports', team: 'Team' } as Record<string, string>)[tab] || 'Overview']];
+    return [home, pc, [({ issues: 'Issues', insights: 'Insights', reports: 'Reports', team: 'Team', install: 'Install script' } as Record<string, string>)[tab] || 'Overview']];
   }
   const st = m.studyById(parts[3]); if (!st) return [home, pc];
   const sc: Crumb = [st.name, ph(p.id, '', { study: st.id })];
@@ -97,6 +97,7 @@ function Sidebar({ m, payloadEnabled }: { m: Model; payloadEnabled: boolean }) {
         <SideLink href={ph(p.id, 'insights')} active={cur === 'insights'} label="Insights across studies" />
         <SideLink href={ph(p.id, 'reports')} active={cur === 'reports'} label="Reports" />
         <SideLink href={ph(p.id, 'team')} active={cur === 'team'} label="Team" />
+        <SideLink href={ph(p.id, 'install')} active={cur === 'install'} label="Install script" />
         <div className="navgroup">STUDIES</div>
         {m.studiesOf(p.id).map((x) => <SideLink key={x.id} href={ph(p.id, '', { study: x.id })} active={false} label={x.name} />)}
         <button type="button" className="navadd" onClick={() => actions.newStudy(p.id)}>+ New study</button>
